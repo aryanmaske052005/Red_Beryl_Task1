@@ -1,156 +1,144 @@
-import  R, { useState } from "react";
-import './App.css';
-import { useReducer } from "react";
-import { useEffect } from "react";  
-export default App;
+
+import React, { useState } from "react";
+import "./App.css";
+
 function App() {
-  const initialenrolls = [
-    { id: 1,course: "Learn HTML", targetId: 60, maxAllowed: 90 },
-    { id: 2, course: "Learn CSS", targetId: 61, maxAllowed: 90 },
-    { id: 3, course: "Learn JavaScript", targetId: 62, maxAllowed: 90 },
-    { id: 4, course: "Learn React", targetId: 63, maxAllowed: 90 },
+  const initialEnrolls = [
+    { id: 1, course: "Learn HTML", targetId: 60, maxAllowed: 90, status: "OPEN" },
+    { id: 2, course: "Learn CSS", targetId: 61, maxAllowed: 90, status: "OPEN" },
+    { id: 3, course: "Learn JavaScript", targetId: 62, maxAllowed: 90, status: "OPEN" },
+    { id: 4, course: "Learn React", targetId: 63, maxAllowed: 90, status: "OPEN" },
   ];
 
-
-
-  const [enrolls, setenrolls] = useState(initialenrolls);
+  const [enrolls, setEnrolls] = useState(initialEnrolls);
   const [showOpenOnly, setShowOpenOnly] = useState(false);
+  const [targetId, setTargetId] = useState("");
+  const [maxAllowed, setMaxAllowed] = useState("");
+  const [enrollCount, setEnrollCount] = useState("");
+  const [message, setMessage] = useState("");
 
-  // Derived counts
+  // Total enrollments
   const totalCount = enrolls.length;
-const uniqueString = new Set(enrolls.map(enroll => `${enroll.course}-${enroll.targetId}`)).size;
 
+  // Unique courses
+  const uniqueCount = new Set(
+    enrolls.map(e => `${e.course}-${e.targetId}`)
+  ).size;
 
-    useState(enrolls.length);
-    {setEnrollCount(enrolls.length)};
+  // Duplicate enrollments
+  const duplicateCount = totalCount - uniqueCount;
 
-useState({currentCourse: "", targetId: "", maxAllowed: ""});
-function checkenrollcourse(id) {
+  // Enrollment status counts
+  const openCount = enrolls.filter(e => e.status === "OPEN").length;
+  const doneCount = enrolls.filter(e => e.status === "DONE").length;
+  const enrolledCount = enrolls.filter(e => e.status === "ENROLLED").length;
 
-  
-  if (enroll) {
-    if (enroll.targetId < enroll.maxAllowed) {
-      alert("Enrolled in course");
+  // Check target
+  function checkTarget() {
+    const course = enrolls.find(
+      e => e.targetId === Number(targetId)
+    );
+
+    if (!targetId || !course) {
+      setMessage("Unknown Target ID");
+    } else if (Number(enrollCount) >= Number(maxAllowed || course.maxAllowed)) {
+      setMessage("Maxed Out");
     } else {
-      alert("Max enrollment reached");
+      setMessage("Target Found - Enrollment Available");
     }
   }
 
-  const duplicates = enroll.reduce((acc, enroll) => {
-    const key = `${enroll.course}-${enroll.targetId}`;
-    if (!acc[key]) {
-      acc[key] = [];
-    }
-    acc[key].push(enroll);
-    return acc;
+  // Enroll in course
+  function checkEnrollCourse(id) {
+    const selected = enrolls.find(e => e.id === id);
 
-  }, {});
-  
+    if (!selected) return;
 
-useReducer(enrolls, (state, action) => {
-  switch (action.type) {
-    case "ENROLL":
-      return [...state, action.payload];
-    case "REMOVE":
-      return state.filter((enroll) => enroll.id !== action.payload);
-  }
-}, initialenrolls);
+    const currentCount = Number(enrollCount) || 0;
+    const maximum = Number(maxAllowed) || selected.maxAllowed;
 
-const duplicateCount = Object.values(duplicates).reduce(
-    (count, group) => (group.length > 1 ? count + group.length : count),
-    0
-  );
-
-  const enrollCount = enrolls.filter((enroll) => enroll.status === "ENROLLED").length;
-  const openCount = enrolls.filter(
-    (enroll) => enroll.status === "OPEN"
-  ).length;
-
-  const doneCount = enrolls.filter(
-    (enroll) => enroll.status === "DONE"
-  ).length;
-
-
-
-const [targetId, setTargetId] = useState("");
-const [maxAllowed, setMaxAllowed] = useState("");
-
-const [string, setString] = useState("");
-const enroll = enrollCount;
-
-const max = maxAllowed;
-const enrollCOunt=(id)=>{
-enrollCount(id)
-}
-  
-  function  checkenrollcourse(id) {
-    if (enrollCount < maxAllowed) {
-      enrollCount++;
-      alert("Enrolled in course");
-    } else {
+    if (currentCount >= maximum) {
       alert("Max enrollment reached");
-    }checkenrollcourse(id)
-                  }
-function target(){
-  if (enrolls.targetId > enrolls.maxAllowed) {
-    alert("Target ID exceeds Max Allowed");
+      return;
+    }
+
+    setEnrolls(prev =>
+      prev.map(e =>
+        e.id === id ? { ...e, status: "ENROLLED" } : e
+      )
+    );
+
+    setEnrollCount(currentCount + 1);
+    alert("Enrolled in course");
   }
-  if(target==0){
-    string="Unknown"
-  }
-  else if(enroll=true){
-    string="Enrolled"
-  }
-  else if(enroll=maxAllowed){
-    string="Maxed Out" 
-}
-  // Filter enrolls
-  const visibleenrolls = showOpenOnly
-    ? enrolls.filter((enroll) => enroll.status === "OPEN")
+
+  // Filter enrollments
+  const visibleEnrolls = showOpenOnly
+    ? enrolls.filter(e => e.status === "OPEN")
     : enrolls;
-}
 
   return (
-<>
-<div>
-  <input type="text" placeholder="target ID" onChange={(e) => setTargetId(e.target.value)} />
+    <div className="App">
+      <h1>Course Enrollment System</h1>
 
-<button onClick={target}>Check Target</button>
-<section className="enroll-list">
-  <h2>Enroll List</h2>
-  <ul>
-    {visibleenrolls.map((enroll) => (
-      <li key={enroll.id}>
-        {enroll.course} - Target ID: {enroll.targetId} - Max Allowed: {enroll.maxAllowed}
-      </li>
-    ))}
-  </ul>
-</section>
- <button onClick={target}>Check Target</button> 
-  <button onClick={() => setShowOpenOnly(!showOpenOnly)}>
-    Toggle Show Open Only
-  </button>
-  <input type="text" placeholder="max allowed" onChange={(e) => setMaxAllowed(e.target.value)} />
-<input type="text" placeholder="enroll count" onChange={(e) => setEnrollCount(e.target.value)} />
+      <input
+        type="number"
+        placeholder="Target ID"
+        value={targetId}
+        onChange={e => setTargetId(e.target.value)}
+      />
 
-<div className="enroll-display">
+      <input
+        type="number"
+        placeholder="Max Allowed"
+        value={maxAllowed}
+        onChange={e => setMaxAllowed(e.target.value)}
+      />
 
-  </div>
-<div className="branch-display">
-  display different branches
-</div>
+      <input
+        type="number"
+        placeholder="Enroll Count"
+        value={enrollCount}
+        onChange={e => setEnrollCount(e.target.value)}
+      />
 
-<div className="enroll-counts">
-  <p>Total enrolls: {totalCount}</p>
-  <p>Duplicate enrolls: {duplicateCount}</p>
-<input type="text" placeholder="unique string" onChange={(e) => setUniqueString(e.target.value)} />
+      <button onClick={checkTarget}>Check Target</button>
 
+      <p>{message}</p>
+
+      <button onClick={() => setShowOpenOnly(!showOpenOnly)}>
+        {showOpenOnly ? "Show All" : "Show Open Only"}
+      </button>
+
+      <h2>Enroll List</h2>
+
+      <ul>
+        {visibleEnrolls.map(enroll => (
+          <li key={enroll.id}>
+            {enroll.course} -
+            Target ID: {enroll.targetId} -
+            Max Allowed: {enroll.maxAllowed} -
+            Status: {enroll.status}
+
+            {enroll.status === "OPEN" && (
+              <button onClick={() => checkEnrollCourse(enroll.id)}>
+                Enroll
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+
+      <h2>Enrollment Counts</h2>
+
+      <p>Total Enrolls: {totalCount}</p>
+      <p>Unique Enrolls: {uniqueCount}</p>
+      <p>Duplicate Enrolls: {duplicateCount}</p>
+      <p>Open Enrolls: {openCount}</p>
+      <p>Enrolled: {enrolledCount}</p>
+      <p>Completed: {doneCount}</p>
     </div>
-    
-
-</div>
-   </>
-  )
+  );
 }
 
-}
+export default App;
